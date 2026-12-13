@@ -274,16 +274,16 @@ export function InspectView({ samples, apiReady }) {
       {/* Right Inspection Stage */}
       <div className="space-y-5 lg:col-span-8">
         {!result ? (
-          <div className="panel-surface relative flex min-h-[460px] flex-col items-center justify-center overflow-hidden rounded-lg px-6 text-center">
+          <div className="panel-surface relative flex min-h-[460px] flex-col items-center justify-end overflow-hidden rounded-lg px-6 pb-8 text-center">
             <SteelForgeVisualizer />
-            <div className="relative z-10 flex flex-col items-center">
-              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-foundry-border bg-foundry-bg/90 backdrop-blur-sm">
-                <Layers className="h-5 w-5 text-ambercore" />
+            <div className="relative z-10 flex flex-col items-center rounded-lg border border-foundry-border/80 bg-foundry-bg/85 px-6 py-4 backdrop-blur-md">
+              <div className="mb-2 flex items-center gap-2">
+                <Layers className="h-4 w-4 text-ambercore" />
+                <h2 className="font-display text-base font-semibold text-foundry-text">
+                  Ready for surface inspection
+                </h2>
               </div>
-              <h2 className="font-display text-lg font-semibold text-foundry-text">
-                Ready for surface inspection
-              </h2>
-              <p className="mt-1.5 max-w-md text-sm text-foundry-muted">
+              <p className="max-w-md text-xs leading-relaxed text-foundry-muted">
                 Select a held-out NEU-DET strip, drop a plant camera frame, or start the live line
                 simulation on the left to inspect defect localization and PatchCore anomaly score.
               </p>
