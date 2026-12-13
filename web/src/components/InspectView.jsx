@@ -1,5 +1,5 @@
-import { useState, useRef } from 'react'
-import { Upload, ScanLine, AlertTriangle, CheckCircle2, Clock, Layers, FileText } from 'lucide-react'
+import { useState, useRef, useEffect } from 'react'
+import { Upload, ScanLine, AlertTriangle, CheckCircle2, Clock, Layers, FileText, Play, Square, Radio } from 'lucide-react'
 import { API_URL, DEFECT_LABELS, displayClass, predictSingle, submitReview } from '../lib/api'
 
 function VerdictBadge({ status }) {
@@ -32,12 +32,53 @@ export function InspectView({ samples, apiReady }) {
   const [result, setResult] = useState(null)
   const [viewMode, setViewMode] = useState('split') // split | slider
   const [sliderPct, setSliderPct] = useState(50)
+  const [simRunning, setSimRunning] = useState(false)
+  const [simCount, setSimCount] = useState(0)
+  const simIdxRef = useRef(0)
 
   // Manual review form
   const [reviewer, setReviewer] = useState('Shift Supervisor')
   const [correctedClass, setCorrectedClass] = useState('crazing')
   const [note, setNote] = useState('')
   const [reviewMsg, setReviewMsg] = useState('')
+
+  useEffect(() => {
+    if (!simRunning || !apiReady || !samples.length) return
+    let cancelled = false
+
+    async function stepSim() {
+      if (cancelled) return
+      const sample = samples[simIdxRef.current % samples.length]
+      simIdxRef.current += 1
+      const fullUrl = `${API_URL}${sample.url}`
+      try {
+        setLoading(true)
+        setActiveSample(sample.defect_class)
+        setPreviewUrl(fullUrl)
+        const res = await fetch(fullUrl)
+        const blob = await res.blob()
+        const file = new File([blob], sample.filename, { type: blob.type || 'image/jpeg' })
+        setSelectedFile(file)
+        const data = await predictSingle(file, shift, true)
+        if (!cancelled) {
+          setResult(data)
+          setCorrectedClass(data.predicted_class)
+          setSimCount((c) => c + 1)
+        }
+      } catch (err) {
+        if (!cancelled) setError(err.message || 'Simulation step failed.')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    stepSim()
+    const timer = setInterval(stepSim, 1800)
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+    }
+  }, [simRunning, apiReady, samples, shift])
 
   function handleFile(file) {
     if (!file) return
@@ -163,12 +204,28 @@ export function InspectView({ samples, apiReady }) {
           <button
             type="button"
             onClick={handleInspect}
-            disabled={!selectedFile || !apiReady || loading}
+            disabled={!selectedFile || !apiReady || loading || simRunning}
             className="mt-4 flex w-full items-center justify-center gap-2 rounded-md bg-ambercore px-4 py-2.5 font-display text-sm font-semibold text-foundry-bg transition-colors hover:bg-ambercore-hover disabled:cursor-not-allowed disabled:opacity-45"
           >
             <ScanLine className="h-4 w-4" />
             {loading ? 'Scanning surface…' : 'Run inspection'}
           </button>
+
+          {samples.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setSimRunning((v) => !v)}
+              disabled={!apiReady}
+              className={`mt-2.5 flex w-full items-center justify-center gap-2 rounded-md border px-4 py-2 font-mono text-xs font-medium transition-colors ${
+                simRunning
+                  ? 'border-[#E5484D]/60 bg-[#E5484D]/15 text-[#F68F92]'
+                  : 'border-foundry-border bg-foundry-bg text-foundry-text hover:border-ambercore hover:text-ambercore'
+              }`}
+            >
+              {simRunning ? <Square className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              {simRunning ? `Stop line simulation (${simCount} scanned)` : 'Start live line simulation'}
+            </button>
+          )}
 
           {error && (
             <p className="mt-3 rounded border border-[#E5484D]/40 bg-[#E5484D]/10 px-3 py-2 text-xs text-[#F68F92]">
@@ -240,6 +297,12 @@ export function InspectView({ samples, apiReady }) {
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5">
+                  {simRunning && (
+                    <span className="inline-flex items-center gap-1.5 rounded border border-[#E5484D]/45 bg-[#E5484D]/15 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#F68F92]">
+                      <Radio className="h-3 w-3 animate-pulse" />
+                      PLC REJECT SIGNAL
+                    </span>
+                  )}
                   <a
                     href={`${API_URL}/export/pdf/single/${result.id}`}
                     className="inline-flex items-center gap-1.5 rounded border border-foundry-border bg-foundry-elevated px-3 py-1.5 font-mono text-[11px] font-medium text-foundry-text transition-colors hover:border-ambercore hover:text-ambercore"

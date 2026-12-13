@@ -1,6 +1,6 @@
 {
   "model_type": "resnet18",
-  "model_version": "v0.1.0",
+  "model_version": "v0.2.0",
   "manifest": "/home/tejas/repo62/data/processed/test.csv",
   "num_samples": 270,
   "accuracy": 1.0,
@@ -46,17 +46,17 @@
     }
   },
   "latency_ms": {
-    "mean": 20.47,
-    "p95": 28.52
+    "mean": 19.35,
+    "p95": 28.41
   },
   "confusion_matrix_path": "/home/tejas/repo62/reports/confusion_matrix_resnet18.png",
   "device": "cuda",
   "gradcam_samples": [
-    "/home/tejas/repo62/reports/gradcam/00_true-patches_pred-patches_0.84.png",
-    "/home/tejas/repo62/reports/gradcam/01_true-inclusion_pred-inclusion_0.96.png",
-    "/home/tejas/repo62/reports/gradcam/02_true-pitted_surface_pred-pitted_surface_1.00.png",
-    "/home/tejas/repo62/reports/gradcam/03_true-scratches_pred-scratches_0.77.png",
-    "/home/tejas/repo62/reports/gradcam/04_true-rolled-in_scale_pred-rolled-in_scale_0.98.png",
-    "/home/tejas/repo62/reports/gradcam/05_true-crazing_pred-crazing_0.96.png"
+    "/home/tejas/repo62/reports/gradcam/00_true-patches_pred-patches_0.97.png",
+    "/home/tejas/repo62/reports/gradcam/01_true-inclusion_pred-inclusion_0.89.png",
+    "/home/tejas/repo62/reports/gradcam/02_true-pitted_surface_pred-pitted_surface_0.79.png",
+    "/home/tejas/repo62/reports/gradcam/03_true-scratches_pred-scratches_0.91.png",
+    "/home/tejas/repo62/reports/gradcam/04_true-rolled-in_scale_pred-rolled-in_scale_0.96.png",
+    "/home/tejas/repo62/reports/gradcam/05_true-crazing_pred-crazing_0.92.png"
   ]
 }

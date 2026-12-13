@@ -1,31 +1,58 @@
 {
-  "model_version": "v0.1.0",
   "device": "cuda",
   "num_samples": 270,
-  "scenarios": {
-    "clean": {
-      "accuracy": 1.0,
-      "macro_recall": 1.0
+  "versions": {
+    "v0.1.0": {
+      "clean": {
+        "accuracy": 1.0,
+        "macro_recall": 1.0
+      },
+      "motion_blur": {
+        "accuracy": 0.3778,
+        "macro_recall": 0.3778
+      },
+      "gaussian_noise": {
+        "accuracy": 0.5852,
+        "macro_recall": 0.5852
+      },
+      "low_light": {
+        "accuracy": 0.9704,
+        "macro_recall": 0.9704
+      },
+      "glare_high_exposure": {
+        "accuracy": 0.863,
+        "macro_recall": 0.863
+      },
+      "low_contrast": {
+        "accuracy": 0.5741,
+        "macro_recall": 0.5741
+      }
     },
-    "motion_blur": {
-      "accuracy": 0.3778,
-      "macro_recall": 0.3778
-    },
-    "gaussian_noise": {
-      "accuracy": 0.5852,
-      "macro_recall": 0.5852
-    },
-    "low_light": {
-      "accuracy": 0.9704,
-      "macro_recall": 0.9704
-    },
-    "glare_high_exposure": {
-      "accuracy": 0.863,
-      "macro_recall": 0.863
-    },
-    "low_contrast": {
-      "accuracy": 0.5741,
-      "macro_recall": 0.5741
+    "v0.2.0": {
+      "clean": {
+        "accuracy": 1.0,
+        "macro_recall": 1.0
+      },
+      "motion_blur": {
+        "accuracy": 0.9926,
+        "macro_recall": 0.9926
+      },
+      "gaussian_noise": {
+        "accuracy": 0.9593,
+        "macro_recall": 0.9593
+      },
+      "low_light": {
+        "accuracy": 0.9963,
+        "macro_recall": 0.9963
+      },
+      "glare_high_exposure": {
+        "accuracy": 0.8852,
+        "macro_recall": 0.8852
+      },
+      "low_contrast": {
+        "accuracy": 0.9667,
+        "macro_recall": 0.9667
+      }
     }
   },
   "chart_path": "/home/tejas/repo62/reports/robustness_stress_test.png"

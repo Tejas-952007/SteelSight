@@ -98,6 +98,7 @@ def train_resnet18(
     label_smoothing: float = 0.1,
     patience: int = 6,
     pretrained: bool = True,
+    hardened: bool = False,
     seed: int = RANDOM_SEED,
     device_name: str | None = None,
 ) -> dict[str, object]:
@@ -105,7 +106,10 @@ def train_resnet18(
     set_seed(seed)
     device = torch.device(device_name or ("cuda" if torch.cuda.is_available() else "cpu"))
 
-    train_ds = SteelDefectDataset(manifests_dir / "train.csv", transform=get_train_transforms())
+    train_ds = SteelDefectDataset(
+        manifests_dir / "train.csv",
+        transform=get_train_transforms(hardened=hardened),
+    )
     val_ds = SteelDefectDataset(manifests_dir / "val.csv", transform=get_eval_transforms())
 
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, num_workers=0)
@@ -228,6 +232,7 @@ def main() -> None:
     parser.add_argument("--label-smoothing", type=float, default=0.1)
     parser.add_argument("--patience", type=int, default=6)
     parser.add_argument("--no-pretrained", action="store_true")
+    parser.add_argument("--hardened", action="store_true")
     parser.add_argument("--seed", type=int, default=RANDOM_SEED)
     args = parser.parse_args()
 
@@ -251,6 +256,7 @@ def main() -> None:
             label_smoothing=args.label_smoothing,
             patience=args.patience,
             pretrained=not args.no_pretrained,
+            hardened=args.hardened,
             seed=args.seed,
         )
 
