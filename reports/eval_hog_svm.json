@@ -1,0 +1,53 @@
+{
+  "model_type": "hog_svm",
+  "model_version": "v0.1.0",
+  "manifest": "/home/tejas/repo62/data/processed/test.csv",
+  "num_samples": 270,
+  "accuracy": 0.8815,
+  "macro_precision": 0.8803,
+  "macro_recall": 0.8815,
+  "macro_f1": 0.879,
+  "per_class": {
+    "crazing": {
+      "precision": 0.8269,
+      "recall": 0.9556,
+      "f1": 0.8866,
+      "support": 45
+    },
+    "inclusion": {
+      "precision": 0.9149,
+      "recall": 0.9556,
+      "f1": 0.9348,
+      "support": 45
+    },
+    "patches": {
+      "precision": 0.8158,
+      "recall": 0.6889,
+      "f1": 0.747,
+      "support": 45
+    },
+    "pitted_surface": {
+      "precision": 0.8571,
+      "recall": 0.8,
+      "f1": 0.8276,
+      "support": 45
+    },
+    "rolled-in_scale": {
+      "precision": 0.9783,
+      "recall": 1.0,
+      "f1": 0.989,
+      "support": 45
+    },
+    "scratches": {
+      "precision": 0.8889,
+      "recall": 0.8889,
+      "f1": 0.8889,
+      "support": 45
+    }
+  },
+  "latency_ms": {
+    "mean": 32.6,
+    "p95": 40.17
+  },
+  "confusion_matrix_path": "/home/tejas/repo62/reports/confusion_matrix_hog_svm.png"
+}

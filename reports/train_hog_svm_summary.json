@@ -1,0 +1,10 @@
+{
+  "model_type": "hog_svm",
+  "model_version": "v0.1.0",
+  "model_path": "/home/tejas/repo62/models/hog_svm.joblib",
+  "train_samples": 1260,
+  "val_samples": 270,
+  "val_accuracy": 0.8889,
+  "val_macro_recall": 0.8889,
+  "elapsed_seconds": 86.59
+}

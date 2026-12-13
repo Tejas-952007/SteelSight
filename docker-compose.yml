@@ -1,0 +1,39 @@
+services:
+  api:
+    build: .
+    container_name: steelsight-api
+    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    environment:
+      - STEELSIGHT_DB_URL=sqlite:////app/data/steelsight.db
+      - STEELSIGHT_UPLOAD_DIR=/app/data/uploads
+      - STEELSIGHT_CONF_THRESHOLD=0.70
+    volumes:
+      - steelsight_data:/app/data
+      - ./models:/app/models:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  ui:
+    build: .
+    container_name: steelsight-ui
+    command: ["streamlit", "run", "app/streamlit_app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    ports:
+      - "8501:8501"
+    environment:
+      - STEELSIGHT_API_URL=http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  steelsight_data:

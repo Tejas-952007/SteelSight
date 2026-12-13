@@ -1,0 +1,85 @@
+{
+  "model_type": "resnet18",
+  "model_version": "v0.1.0",
+  "checkpoint_path": "/home/tejas/repo62/models/resnet18_best.pt",
+  "device": "cuda",
+  "pretrained": true,
+  "best_epoch": 3,
+  "best_val_macro_recall": 1.0,
+  "epochs_run": 9,
+  "elapsed_seconds": 237.57,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.6628,
+      "val_loss": 0.5152,
+      "val_accuracy": 0.9963,
+      "val_macro_recall": 0.9963,
+      "lr": 0.000299
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.5051,
+      "val_loss": 0.4728,
+      "val_accuracy": 0.9963,
+      "val_macro_recall": 0.9963,
+      "lr": 0.000295
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5072,
+      "val_loss": 0.5014,
+      "val_accuracy": 1.0,
+      "val_macro_recall": 1.0,
+      "lr": 0.000289
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.4853,
+      "val_loss": 0.4513,
+      "val_accuracy": 1.0,
+      "val_macro_recall": 1.0,
+      "lr": 0.000281
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.5005,
+      "val_loss": 0.4717,
+      "val_accuracy": 1.0,
+      "val_macro_recall": 1.0,
+      "lr": 0.000271
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.471,
+      "val_loss": 0.4543,
+      "val_accuracy": 1.0,
+      "val_macro_recall": 1.0,
+      "lr": 0.000259
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.4663,
+      "val_loss": 0.4423,
+      "val_accuracy": 1.0,
+      "val_macro_recall": 1.0,
+      "lr": 0.000246
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.4601,
+      "val_loss": 0.4325,
+      "val_accuracy": 1.0,
+      "val_macro_recall": 1.0,
+      "lr": 0.00023
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.4491,
+      "val_loss": 0.4381,
+      "val_accuracy": 1.0,
+      "val_macro_recall": 1.0,
+      "lr": 0.000214
+    }
+  ]
+}

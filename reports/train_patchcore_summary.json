@@ -1,0 +1,12 @@
+{
+  "model_type": "patchcore_lite",
+  "model_version": "v0.1.0",
+  "normal_images": 40,
+  "memory_bank_patches": 2000,
+  "embedding_dim": 384,
+  "threshold": 2.8921,
+  "normal_score_mean": 2.4499,
+  "normal_score_max": 2.8929,
+  "artifact_path": "/home/tejas/repo62/models/patchcore_bank.pt",
+  "is_synthetic_reference": true
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 44" fill="none" role="img" aria-label="SteelSight">
+  <g transform="translate(2, 4)">
+    <rect x="0" y="0" width="36" height="36" rx="7" fill="#161B22" stroke="#2A3340" stroke-width="1.5"/>
+    <path d="M8 10H22L28 16H14L8 10Z" fill="#EDF1F5"/>
+    <path d="M28 26H14L8 20H22L28 26Z" fill="#94A3B8"/>
+    <rect x="5" y="17.1" width="26" height="1.8" rx="0.9" fill="#E07A22"/>
+    <circle cx="29" cy="18" r="2.2" fill="#F28C33"/>
+  </g>
+  <text x="48" y="25" fill="#EDF1F5" font-family="Space Grotesk, system-ui, sans-serif" font-size="20" font-weight="700" letter-spacing="-0.02em">Steel<tspan fill="#E07A22">Sight</tspan></text>
+  <text x="49" y="36" fill="#94A3B8" font-family="IBM Plex Mono, monospace" font-size="8.5" letter-spacing="0.08em">OPTICAL QA · PUNE</text>
+</svg>
