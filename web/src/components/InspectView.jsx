@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { Upload, ScanLine, AlertTriangle, CheckCircle2, Clock, Layers, FileText, Play, Square, Radio } from 'lucide-react'
 import { API_URL, DEFECT_LABELS, displayClass, predictSingle, submitReview } from '../lib/api'
+import { SteelForgeVisualizer } from './SteelForgeVisualizer'
 
 function VerdictBadge({ status }) {
   const styles = {
@@ -273,17 +274,20 @@ export function InspectView({ samples, apiReady }) {
       {/* Right Inspection Stage */}
       <div className="space-y-5 lg:col-span-8">
         {!result ? (
-          <div className="panel-surface flex min-h-[460px] flex-col items-center justify-center rounded-lg px-6 text-center">
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-foundry-border bg-foundry-bg">
-              <Layers className="h-5 w-5 text-ambercore" />
+          <div className="panel-surface relative flex min-h-[460px] flex-col items-center justify-center overflow-hidden rounded-lg px-6 text-center">
+            <SteelForgeVisualizer />
+            <div className="relative z-10 flex flex-col items-center">
+              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-foundry-border bg-foundry-bg/90 backdrop-blur-sm">
+                <Layers className="h-5 w-5 text-ambercore" />
+              </div>
+              <h2 className="font-display text-lg font-semibold text-foundry-text">
+                Ready for surface inspection
+              </h2>
+              <p className="mt-1.5 max-w-md text-sm text-foundry-muted">
+                Select a held-out NEU-DET strip, drop a plant camera frame, or start the live line
+                simulation on the left to inspect defect localization and PatchCore anomaly score.
+              </p>
             </div>
-            <h2 className="font-display text-lg font-semibold text-foundry-text">
-              Ready for surface inspection
-            </h2>
-            <p className="mt-1.5 max-w-md text-sm text-foundry-muted">
-              Select a held-out NEU-DET strip or drop a plant camera frame on the left to inspect
-              defect classification, Grad-CAM localization, and PatchCore anomaly score.
-            </p>
           </div>
         ) : (
           <>
@@ -399,6 +403,17 @@ export function InspectView({ samples, apiReady }) {
                   >
                     Wipe compare
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('blend')}
+                    className={`rounded px-2.5 py-1 ${
+                      viewMode === 'blend'
+                        ? 'bg-foundry-elevated text-ambercore'
+                        : 'text-foundry-muted hover:text-foundry-text'
+                    }`}
+                  >
+                    Thermal blend
+                  </button>
                 </div>
               </div>
 
@@ -423,6 +438,36 @@ export function InspectView({ samples, apiReady }) {
                     <div className="mt-1.5 font-mono text-[11px] text-foundry-muted">
                       Grad-CAM heatmap overlay
                     </div>
+                  </div>
+                </div>
+              ) : viewMode === 'blend' ? (
+                <div className="mx-auto max-w-[440px]">
+                  <div className="relative aspect-square w-full overflow-hidden rounded-md border border-foundry-border">
+                    <img
+                      src={previewUrl}
+                      alt="Original grayscale"
+                      className="h-full w-full object-cover grayscale"
+                    />
+                    <img
+                      src={heatmapSrc}
+                      alt="Grad-CAM thermal blend"
+                      className="absolute inset-0 h-full w-full object-cover mix-blend-screen transition-opacity duration-200"
+                      style={{ opacity: sliderPct / 100 }}
+                    />
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={sliderPct}
+                    onChange={(e) => setSliderPct(Number(e.target.value))}
+                    className="mt-3 w-full accent-ambercore"
+                    aria-label="Thermal heatmap blend opacity"
+                  />
+                  <div className="mt-1 flex justify-between font-mono text-[10px] text-foundry-muted">
+                    <span>Raw steel</span>
+                    <span>Thermal blend ({sliderPct}%)</span>
+                    <span>Full Grad-CAM</span>
                   </div>
                 </div>
               ) : (
