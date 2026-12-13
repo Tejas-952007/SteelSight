@@ -9,6 +9,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from skimage.feature import hog
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
@@ -55,11 +56,12 @@ def build_features_from_manifest(
 
 
 def build_hog_svm_pipeline(c: float = 10.0, seed: int = RANDOM_SEED) -> Pipeline:
-    """Construct a leak-free StandardScaler + RBF-SVM pipeline."""
+    """Construct a leak-free StandardScaler + calibrated RBF-SVM pipeline."""
+    svm = SVC(C=c, kernel="rbf", random_state=seed)
     return Pipeline(
         [
             ("scaler", StandardScaler()),
-            ("svm", SVC(C=c, kernel="rbf", probability=True, random_state=seed)),
+            ("svm", CalibratedClassifierCV(svm, cv=3)),
         ]
     )
 

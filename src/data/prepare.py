@@ -14,6 +14,7 @@ without mutating the raw dataset.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -104,6 +105,20 @@ def discover_images(source_dir: Path) -> pd.DataFrame:
         )
 
     df = pd.DataFrame(records).drop_duplicates(subset=["image_path"]).reset_index(drop=True)
+    # Remove exact byte-duplicates across the dataset before splitting to prevent any cross-split leakage
+    def _sha256(p: str) -> str:
+        h = hashlib.sha256()
+        with open(p, "rb") as f:
+            for chunk in iter(lambda: f.read(65536), b""):
+                h.update(chunk)
+        return h.hexdigest()
+
+    df["sha256"] = df["image_path"].map(_sha256)
+    before = len(df)
+    df = df.drop_duplicates(subset=["sha256"]).drop(columns=["sha256"]).reset_index(drop=True)
+    dedup_removed = before - len(df)
+    if dedup_removed:
+        print(f"[prepare] Removed {dedup_removed} exact byte-duplicate image(s) prior to splitting.")
     if skipped:
         print(f"[prepare] Skipped {skipped} image(s) with unrecognized class names.")
     return df

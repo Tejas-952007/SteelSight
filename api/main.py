@@ -35,6 +35,10 @@ from src.config import (
     SUPPORTED_EXTENSIONS,
 )
 from src.inference import SteelSightPredictor
+from src.reporting.pdf_report import (
+    generate_batch_lot_report_pdf,
+    generate_single_certificate_pdf,
+)
 
 UPLOAD_DIR = Path(os.getenv("STEELSIGHT_UPLOAD_DIR", PROJECT_ROOT / "data" / "uploads"))
 CLASSIFIER_PATH = Path(os.getenv("STEELSIGHT_CLASSIFIER_PATH", MODELS_DIR / "resnet18_best.pt"))
@@ -352,6 +356,127 @@ def export_csv(db: Session = Depends(get_db)):
         iter([buf.getvalue()]),
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=steelsight_inspections.csv"},
+    )
+
+
+@app.get("/export/pdf")
+def export_pdf(
+    shift: str | None = Query(default=None),
+    status: str | None = Query(default=None),
+    lot_id: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    stmt = select(Inspection).order_by(Inspection.created_at.desc()).limit(500)
+    if shift:
+        stmt = stmt.where(Inspection.shift == shift.upper())
+    if status:
+        stmt = stmt.where(Inspection.status == status.upper())
+    rows = db.scalars(stmt).all()
+
+    records = [
+        {
+            "id": r.id,
+            "shift": r.shift,
+            "filename": r.filename,
+            "predicted_class": r.predicted_class,
+            "confidence": r.confidence,
+            "anomaly_score": r.anomaly_score,
+            "status": r.status,
+            "latency_ms": r.latency_ms,
+            "model_version": r.model_version,
+        }
+        for r in rows
+    ]
+    model_version = rows[0].model_version if rows else (_predictor.model_version if _predictor else "v0.1.0")
+    shift_label = f"Shift {shift.upper()}" if shift else "All shifts"
+    pdf_bytes = generate_batch_lot_report_pdf(
+        records=records,
+        lot_id=lot_id,
+        shift_label=shift_label,
+        reports_dir=PROJECT_ROOT / "reports",
+        model_version=model_version,
+    )
+    return StreamingResponse(
+        io.BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={"Content-Disposition": "attachment; filename=steelsight_batch_lot_report.pdf"},
+    )
+
+
+@app.get("/export/pdf/single/{inspection_id}")
+def export_single_pdf(
+    inspection_id: int,
+    db: Session = Depends(get_db),
+):
+    row = db.get(Inspection, inspection_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail=f"Inspection {inspection_id} not found.")
+
+    heatmap_b64: str | None = None
+    anomaly_thr: float | None = 2.8921
+    img_path = Path(row.image_path)
+    if _predictor is not None and img_path.exists():
+        try:
+            pred = _predictor.predict_bytes(img_path.read_bytes(), include_heatmap=True)
+            heatmap_b64 = pred.heatmap_b64
+            anomaly_thr = pred.anomaly_threshold
+        except Exception:
+            pass
+
+    reviews = [
+        {
+            "reviewer": rv.reviewer,
+            "corrected_class": rv.corrected_class,
+            "note": rv.note,
+            "created_at": rv.created_at.isoformat(),
+        }
+        for rv in row.reviews
+    ]
+
+    pdf_bytes = generate_single_certificate_pdf(
+        record={
+            "id": row.id,
+            "shift": row.shift,
+            "filename": row.filename,
+            "predicted_class": row.predicted_class,
+            "confidence": row.confidence,
+            "anomaly_score": row.anomaly_score,
+            "status": row.status,
+            "latency_ms": row.latency_ms,
+            "model_version": row.model_version,
+            "created_at": row.created_at.isoformat(),
+        },
+        original_image_path=img_path if img_path.exists() else None,
+        heatmap_b64=heatmap_b64,
+        anomaly_threshold=anomaly_thr,
+        reviews=reviews,
+    )
+    return StreamingResponse(
+        io.BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename=steelsight_certificate_{inspection_id}.pdf"
+        },
+    )
+
+
+@app.get("/export/active-learning")
+def export_active_learning_csv(db: Session = Depends(get_db)):
+    """Export supervisor-corrected reviews as a ready-to-retrain manifest CSV."""
+    rows = db.scalars(select(Review).order_by(Review.created_at.desc())).all()
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["image_path", "label", "reviewer", "note", "reviewed_at"])
+    for rv in rows:
+        insp = db.get(Inspection, rv.inspection_id)
+        if insp is None:
+            continue
+        writer.writerow([insp.image_path, rv.corrected_class, rv.reviewer, rv.note, rv.created_at.isoformat()])
+    buf.seek(0)
+    return StreamingResponse(
+        iter([buf.getvalue()]),
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=steelsight_active_learning.csv"},
     )
 
 

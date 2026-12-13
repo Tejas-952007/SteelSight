@@ -1,0 +1,41 @@
+{
+  "xml_files_parsed": 1800,
+  "total_bounding_boxes": 4189,
+  "severity_counts": {
+    "Minor": 1014,
+    "Major": 1961,
+    "Critical": 1214
+  },
+  "per_class": {
+    "crazing": {
+      "boxes": 689,
+      "mean_area_pct": 23.09,
+      "max_area_pct": 91.68
+    },
+    "inclusion": {
+      "boxes": 1011,
+      "mean_area_pct": 7.05,
+      "max_area_pct": 49.73
+    },
+    "patches": {
+      "boxes": 881,
+      "mean_area_pct": 12.82,
+      "max_area_pct": 66.03
+    },
+    "pitted_surface": {
+      "boxes": 432,
+      "mean_area_pct": 56.75,
+      "max_area_pct": 99.0
+    },
+    "rolled-in_scale": {
+      "boxes": 628,
+      "mean_area_pct": 14.71,
+      "max_area_pct": 58.9
+    },
+    "scratches": {
+      "boxes": 548,
+      "mean_area_pct": 9.15,
+      "max_area_pct": 45.76
+    }
+  }
+}

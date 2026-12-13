@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { Upload, ScanLine, AlertTriangle, CheckCircle2, Clock, Layers } from 'lucide-react'
+import { Upload, ScanLine, AlertTriangle, CheckCircle2, Clock, Layers, FileText } from 'lucide-react'
 import { API_URL, DEFECT_LABELS, displayClass, predictSingle, submitReview } from '../lib/api'
 
 function VerdictBadge({ status }) {
@@ -239,7 +239,16 @@ export function InspectView({ samples, apiReady }) {
                     {displayClass(result.predicted_class)}
                   </div>
                 </div>
-                <VerdictBadge status={result.status} />
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <a
+                    href={`${API_URL}/export/pdf/single/${result.id}`}
+                    className="inline-flex items-center gap-1.5 rounded border border-foundry-border bg-foundry-elevated px-3 py-1.5 font-mono text-[11px] font-medium text-foundry-text transition-colors hover:border-ambercore hover:text-ambercore"
+                  >
+                    <FileText className="h-3.5 w-3.5" />
+                    Certificate PDF
+                  </a>
+                  <VerdictBadge status={result.status} />
+                </div>
               </div>
 
               <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">

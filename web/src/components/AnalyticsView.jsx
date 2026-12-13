@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Download, RefreshCw } from 'lucide-react'
+import { Download, FileText, RefreshCw } from 'lucide-react'
 import { API_URL, displayClass, fetchHistory, fetchStats } from '../lib/api'
 
 export function AnalyticsView({ apiReady }) {
@@ -7,6 +7,7 @@ export function AnalyticsView({ apiReady }) {
   const [history, setHistory] = useState([])
   const [shiftFilter, setShiftFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
+  const [lotId, setLotId] = useState('SS-LOT-PUNE-01')
 
   async function load() {
     if (!apiReady) return
@@ -151,6 +152,19 @@ export function AnalyticsView({ apiReady }) {
             >
               <Download className="h-3.5 w-3.5" />
               CSV
+            </a>
+            <input
+              value={lotId}
+              onChange={(e) => setLotId(e.target.value)}
+              placeholder="Lot / Coil ID"
+              className="w-36 rounded border border-foundry-border bg-foundry-bg px-2.5 py-1.5 font-mono text-xs text-foundry-text focus:border-ambercore focus:outline-none"
+            />
+            <a
+              href={`${API_URL}/export/pdf?${new URLSearchParams({ ...(shiftFilter ? { shift: shiftFilter } : {}), ...(statusFilter ? { status: statusFilter } : {}), ...(lotId.trim() ? { lot_id: lotId.trim() } : {}) }).toString()}`}
+              className="inline-flex items-center gap-1.5 rounded bg-ambercore px-3 py-1.5 font-mono text-xs font-semibold text-foundry-bg hover:bg-ambercore-hover"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              PDF Lot Report
             </a>
           </div>
         </div>
