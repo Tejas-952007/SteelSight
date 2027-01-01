@@ -172,6 +172,7 @@ Built with **React 18 + Vite + Tailwind CSS** in a dark foundry-slate palette (`
       <sub><b>Live Inspection</b> · Crazing (93.5%), Grad-CAM & MANUAL REVIEW</sub>
     </td>
   </tr>
+  
   <tr>
     <td align="center">
       <img src="website_photos/Screenshot%20from%202026-12-14%2002-31-05.png" width="440" alt="SteelSight Analytics and Log" /><br/>
